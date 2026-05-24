@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boleto Digital Mifel - Pumas vs Cruz Azul</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+        }
+        body { 
+            background-color: #080d1a; 
+            color: #ffffff; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 15px; 
+        }
+        .ticket-container { 
+            width: 100%; 
+            max-width: 385px; 
+            background: linear-gradient(180deg, #101a30 0%, #060a14 100%); 
+            border-radius: 24px; 
+            overflow: hidden; 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+        }
+        .ticket-header { 
+            background-color: #002b49; 
+            padding: 18px 16px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 3px solid #b39155; 
+        }
+        .brand-logo { 
+            font-weight: 800; 
+            font-size: 20px; 
+            color: #ffffff; 
+        }
+        .brand-logo span { 
+            color: #b39155; 
+            font-weight: 400; 
+            font-size: 16px; 
+        }
+        .ticket-type { 
+            background-color: #b39155; 
+            color: #002b49; 
+            font-size: 10px; 
+            font-weight: 800; 
+            padding: 5px 12px; 
+            border-radius: 20px; 
+            text-transform: uppercase; 
+        }
+        .match-info { 
+            padding: 22px 20px 15px 20px; 
+            text-align: center; 
+        }
+        .event-title { 
+            font-size: 12px; 
+            text-transform: uppercase; 
+            color: #94a3b8; 
+            letter-spacing: 2px; 
+            margin-bottom: 12px; 
+        }
+        .teams-container { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin: 18px 0; 
+            padding: 0 10px; 
+        }
+        .team { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+        .badge-placeholder { 
+            width: 65px; 
+            height: 65px; 
+            border-radius: 50%; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            font-weight: bold; 
+            font-size: 11px; 
+            text-transform: uppercase; 
+            border: 2px solid; 
+        }
+        .pumas-style { 
+            background-color: #002b49; 
+            color: #b39155; 
+            border-color: #b39155; 
+        }
+        .cruzazul-style { 
+            background-color: #ffffff; 
+            color: #005bb7; 
+            border-color: #e10613; 
+        }
+        .team-name { 
+            font-size: 14px; 
+            font-weight: 700; 
+            margin-top: 10px; 
+            color: #f8fafc; 
+        }
+        .vs-circle { 
+            background: rgba(255, 255, 255, 0.07); 
+            width: 38px; 
+            height: 38px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            border-radius: 50%; 
+            font-size: 13px; 
+            font-weight: 800; 
+            color: #b39155; 
+            border: 1px solid rgba(179, 145, 85, 0.25); 
+        }
+        .match-details { 
+            font-size: 13px; 
+            color: #cbd5e1; 
+            margin-top: 15px; 
+            background: rgba(255, 255, 255, 0.03); 
+            padding: 10px 14px; 
+            border-radius: 10px; 
+            line-height: 1.4; 
+        }
+        .seating-info { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 1px; 
+            background-color: rgba(255, 255, 255, 0.08); 
+            margin: 10px 20px 15px 20px; 
+            border-radius: 12px; 
+            overflow: hidden; 
+        }
+        .seat-block { 
+            background-color: #121e36; 
+            padding: 12px 6px; 
+            text-align: center; 
+        }
+        .seat-label { 
+            font-size: 9.5px; 
+            color: #94a3b8; 
+            text-transform: uppercase; 
+        }
+        .seat-value { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #ffffff; 
+        }
+        .seat-value.highlight { 
+            color: #b39155; 
+        }
+        .access-instructions { 
+            margin: 0 20px 15px 20px; 
+            background: rgba(179, 145, 85, 0.06); 
+            border: 1px solid rgba(179, 145, 85, 0.15); 
+            padding: 12px 14px; 
+            border-radius: 12px; 
+            font-size: 12px; 
+        }
+        .instruction-row { 
+            display: flex; 
+            margin-bottom: 6px; 
+        }
+        .instruction-label { 
+            font-weight: bold; 
+            color: #b39155; 
+            width: 75px; 
+            flex-shrink: 0; 
+        }
+        .ticket-divider { 
+            position: relative; 
+            height: 20px; 
+            margin: 5px 0; 
+        }
+        .ticket-divider::before { 
+            content: ""; 
+            position: absolute; 
+            top: 50%; 
+            left: 0; 
+            right: 0; 
+            border-top: 2px dashed rgba(255, 255, 255, 0.12); 
+        }
+        .qr-section { 
+            padding: 10px 20px 22px 20px; 
+            text-align: center; 
+        }
+        .qr-outer-container { 
+            background-color: #ffffff; 
+            padding: 16px; 
+            border-radius: 18px; 
+            display: inline-block; 
+            position: relative; 
+        }
+        .qr-wrapper { 
+            width: 170px; 
+            height: 170px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            position: relative; 
+            background-color: #ffffff; 
+        }
+        .qr-wrapper img { 
+            width: 100% !important; 
+            height: 100% !important; 
+        }
+        .safetix-bar { 
+            position: absolute; 
+            left: -5px; 
+            right: -5px; 
+            height: 4px; 
+            background-color: #0055ff; 
+            box-shadow: 0 0 10px #0055ff; 
+            z-index: 10; 
+            animation: scanAnimation 3s infinite ease-in-out; 
+        }
+        @keyframes scanAnimation { 
+            0% { top: 0%; opacity: 0.3; } 
+            10% { opacity: 1; } 
+            90% { opacity: 1; } 
+            100% { top: 100%; opacity: 0.3; } 
+        }
+        .timer-text { 
+            font-size: 11px; 
+            color: #94a3b8; 
+            margin-top: 14px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 6px; 
+        }
+        .timer-dot { 
+            width: 7px; 
+            height: 7px; 
+            background-color: #10b981; 
+            border-radius: 50%; 
+        }
+        .ticket-footer { 
+            padding: 18px 20px; 
+            background-color: rgba(0, 0, 0, 0.25); 
+            font-size: 11px; 
+            color: #64748b; 
+            text-align: center; 
+            border-top: 1px solid rgba(255, 255, 255, 0.04); 
+        }
+        .price-tag { 
+            font-size: 15px; 
+            font-weight: 800; 
+            color: #f1f5f9; 
+            margin-bottom: 5px; 
+        }
+    </style>
+</head>
+<body>
+    <div class="ticket-container">
+        <div class="ticket-header">
+            <div class="brand-logo">Mifel <span>Digital</span></div>
+            <div class="ticket-type">Cortesía</div>
+        </div>
+        <div class="match-info">
+            <div class="event-title">Liga MX • Jornada Regular</div>
+            <div class="teams-container">
+                <div class="team">
+                    <div class="badge-placeholder pumas-style">UNAM</div>
+                    <div class="team-name">Pumas</div>
+                </div>
+                <div class="vs-circle">VS</div>
+                <div class="team">
+                    <div class="badge-placeholder cruzazul-style">CAZ</div>
+                    <div class="team-name">Cruz Azul</div>
+                </div>
+            </div>
+            <div class="match-details">
+                <strong>Domingo Próximo</strong> • 17:00 HRS<br>
+                Estadio Olímpico Universitario
+            </div>
+        </div>
+        <div class="seating-info">
+            <div class="seat-block">
+                <div class="seat-label">Zona</div>
+                <div class="seat-value highlight">Planta Baja</div>
+            </div>
+            <div class="seat-block">
+                <div class="seat-label">Fila</div>
+                <div class="seat-value">G</div>
+            </div>
+            <div class="seat-block">
+                <div class="seat-label">Asiento</div>
+                <div class="seat-value">24</div>
+            </div>
+        </div>
+        <div class="access-instructions">
+            <div class="instruction-row">
+                <div class="instruction-label">Acceso:</div>
+                <div>Puerta E (Sexta Sección)</div>
+            </div>
+            <div class="instruction-row">
+                <div class="instruction-label">Túnel:</div>
+                <div>Túnel 12 - Planta Baja General</div>
+            </div>
+        </div>
+        <div class="ticket-divider"></div>
+        <div class="qr-section">
+            <div class="qr-outer-container">
+                <div class="qr-wrapper">
+                    <div class="safetix-bar"></div>
+                    <div id="qrcode"></div>
+                </div>
+            </div>
+            <div class="timer-text">
+                <div class="timer-dot"></div>
+                <span>SafeTix activo: Actualizando en <strong id="timer-count">15</strong>s</span>
+            </div>
+        </div>
+        <div class="ticket-footer">
+            <div class="price-tag">PRECIO: $0.00 (CORTESÍA)</div>
+            <div>Boleto corporativo intransferible emitido por Banca Mifel.</div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let timeLeft = 15;
+            const timerElement = document.getElementById("timer-count");
+            function generateSecureToken() {
+                const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+                let token = "MFL_STX_";
+                for (let i = 0; i < 28; i++) { token += chars.charAt(Math.floor(Math.random() * chars.length)); }
+                return token;
+            }
+            function refreshQRCode() {
+                const currentToken = generateSecureToken();
+                const container = document.getElementById("qrcode");
+                container.innerHTML = "";
+                new QRCode(container, { text: currentToken, width: 170, height: 170, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.M });
+            }
+            setInterval(function() {
+                timeLeft--;
+                if (timeLeft < 0) { timeLeft = 15; refreshQRCode(); }
+                timerElement.innerText = timeLeft;
+            }, 1000);
+            refreshQRCode();
+        });
+    </script>
+</body>
+</html>
